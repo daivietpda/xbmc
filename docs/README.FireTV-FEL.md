@@ -14,8 +14,8 @@ feeds the hardware Dolby Vision composer.
 
 ## Requirements
 
-- Rooted Cube 3, Fire OS **7.7.0.2 (PS7702.4965N)** or **7.7.1.7 (PS7717.5741N)**.
-- The combined [Fire TV AV v0.2.0 experimental](https://github.com/signde/firetv-passthrough/releases/tag/v0.2.0) Magisk module, with FEL enabled.
+- Rooted Cube 3 with a [supported Fire OS build](https://github.com/signde/firetv-passthrough#supported-firmware). Find your build number in the table and check that the FEL column says **Yes**.
+- [Fire TV AV](https://github.com/signde/firetv-passthrough/releases) Magisk module with FEL enabled. Use v0.2.8 or later for the Dolby Digital and Dolby Digital Plus sync fix.
 - Dolby Vision display and unencrypted Profile 7 FEL media.
 
 ## Installation
@@ -25,19 +25,20 @@ your existing setup, back it up from official Kodi and restore it in Kodi FEL.
 
 Install Kodi FEL and the module in either order. Reboot after installing the
 Magisk module; installing Kodi afterward needs no additional reboot.
-Keep MediaCodec Surface hardware acceleration enabled. For lossless
-audio, select **AudioTrack (IEC), Kodi IEC packer**, enable passthrough and only
-the formats supported by your receiver. The fork does not change Kodi’s audio
-implementation. The player itself does not install kernel modules.
+Keep MediaCodec Surface hardware acceleration enabled. Kodi FEL uses Kodi’s
+standard audio engine. The player itself does not install kernel modules.
 
-If you experience audio-sync issues with Kodi's packer, particularly with DD+,
-try **AudioTrack (RAW), Android IEC packer** (the system packer) under
-**Settings → System → Audio → Passthrough output device**. Keep passthrough
-and your receiver's supported formats enabled. This resolved the observed DD+
-sync issue in our Cube 3 comparison with the Fire TV AV module active.
-`superviseaudiodelay` does not apply to system-packer passthrough; it can remain
-enabled for PCM output or when switching back to Kodi's packer.
+## Audio setup
 
+Under **Settings → System → Audio → Passthrough output device**, select
+**AudioTrack (IEC), Kodi IEC packer**. Enable passthrough and select only the
+formats your receiver supports.
+
+With Fire TV AV v0.2.8 or later, keep audio delay supervision enabled. The
+module corrects the playback position Fire OS reports for Dolby Digital and
+Dolby Digital Plus. This helps Kodi stay in sync after a seek or pause without
+reopening the audio output. The correction leaves DTS, DTS-HD and TrueHD
+unchanged. You can use it with your existing Kodi FEL installation.
 
 For Cube 3 audio, create or update
 `/sdcard/Android/data/org.xbmc.kodi.fel/files/.kodi/userdata/advancedsettings.xml`:
@@ -51,18 +52,16 @@ For Cube 3 audio, create or update
 </advancedsettings>
 ```
 
-If the file exists, merge these entries into its existing `<audio>` section;
-keep your other settings. Fully exit and restart Kodi FEL afterward.
-Delay supervision helps audio resynchronize after pauses and seeks; brief audio
-dropouts can occur while it recovers. Multichannel float enables higher-precision
-PCM output. After restoring a backup, recheck that passthrough and the supported
-formats are still enabled.
+If the file exists, merge these entries into its `<audio>` section and keep
+your other settings. Fully exit and restart Kodi FEL. Multichannel float
+enables higher-precision PCM output. After restoring a backup, recheck the
+passthrough device and supported formats.
 
 ## Playback checks
 
 | Path | Result |
 | --- | --- |
-| P7 FEL, 24 fps | ✅ Picture, audio, pause/resume and seeking on both tested builds |
+| P7 FEL, 24 fps | ✅ Picture, audio, pause/resume and seeking on PS7702.4965N and PS7717.5741N |
 | P7 FEL, 25 fps over SMB | ✅ TrueHD, pause/resume and seeking on PS7717 |
 | P7 MEL | ✅ Normal DV fallback, TrueHD and seeking on PS7717 |
 | P5 / P8 | ✅ Normal DV path on PS7717; use the audio settings above |
