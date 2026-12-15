@@ -611,16 +611,23 @@ bool CDVDVideoCodecAndroidMediaCodec::Open(CDVDStreamInfo &hints, CDVDCodecOptio
         // ensure HDR10 output if display is not DV capable.
         const bool notHasHDR10fallback =
             (m_hints.dovi.dv_profile == 4 || m_hints.dovi.dv_profile == 5);
+#ifdef HAS_ANDROID_DVFELPLAY
+        const bool fireTvFelCandidate =
+            (m_hints.dovi.dv_profile == 7 && m_render_surface && !m_hints.cryptoSession &&
+             CJNIBuild::DEVICE == "gazelle" && CAndroidFEL::IsAvailable());
+#else
+        const bool fireTvFelCandidate = false;
+#endif
 
-        if (mediaCodecSupportsDovi && (displaySupportsDovi || notHasHDR10fallback))
+        if (mediaCodecSupportsDovi &&
+            (displaySupportsDovi || notHasHDR10fallback || fireTvFelCandidate))
         {
           m_mime = "video/dolby-vision";
           m_formatname = isDvhe ? "amc-dvhe" : "amc-dvh1";
           profile = 0; // not an HEVC profile
 
 #ifdef HAS_ANDROID_DVFELPLAY
-          if (m_hints.dovi.dv_profile == 7 && m_render_surface && !m_hints.cryptoSession &&
-              CJNIBuild::DEVICE == "gazelle" && CAndroidFEL::IsAvailable())
+          if (fireTvFelCandidate)
           {
             m_fel = std::make_unique<CAndroidFEL>(m_hints.width, m_hints.height);
             m_felFallbackConvertDovi = convertDovi;
@@ -628,7 +635,8 @@ bool CDVDVideoCodecAndroidMediaCodec::Open(CDVDStreamInfo &hints, CDVDCodecOptio
             // The hardware composer needs the original P7 RPU and enhancement layer.
             convertDovi = false;
             doviZeroLevel5 = false;
-            CLog::Log(LOGINFO, "MediaCodec: probing Profile 7 for Fire TV FEL");
+            CLog::Log(LOGINFO, "MediaCodec: probing Profile 7 for Fire TV FEL (Display: {})",
+                      displaySupportsDovi);
           }
 #endif
 
